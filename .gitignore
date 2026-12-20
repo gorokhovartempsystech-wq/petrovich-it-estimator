@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.joblib
+*.pkl
+*.xls
+*.xlsx
+*.docx
+*.zip
+*.env
+/data/
+/outputs/
+/.pytest_cache/

@@ -1,0 +1,12 @@
+{
+  "count": 47,
+  "unique_keys": 47,
+  "changed_hours": 16,
+  "changed_size": 9,
+  "size_distribution": {
+    "M": 38,
+    "S": 8,
+    "L": 1
+  },
+  "matches_previous": true
+}

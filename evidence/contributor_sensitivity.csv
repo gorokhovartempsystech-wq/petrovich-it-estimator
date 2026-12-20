@@ -1,0 +1,5 @@
+﻿period,subset,N,baseline_MAE,hybrid_MAE
+early,without_largest_contributor_group,134,47.776119402985074,47.81621294822451
+early,all,157,45.92356687898089,44.599211711884
+main,without_largest_contributor_group,130,43.66923076923077,42.2664350870607
+main,all,155,40.18709677419355,37.9788380300079

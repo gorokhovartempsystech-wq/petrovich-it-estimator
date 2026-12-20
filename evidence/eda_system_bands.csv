@@ -1,0 +1,5 @@
+﻿dimension,category,N,hours_unknown,hours_zero,hours_positive,hours_median,hours_p90,days_median,actual_80
+band,1,459,64,4,391,37.0,196.0,43.0,92
+band,2–3,155,2,0,153,65.0,313.2000000000001,55.0,63
+band,4+,275,3,0,272,66.5,331.30000000000007,48.0,126
+band,unknown,4,0,0,4,247.5,613.9000000000001,352.0,3

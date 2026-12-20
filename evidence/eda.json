@@ -1,0 +1,46 @@
+{
+  "history": 893,
+  "control": 47,
+  "hours_missing": 69,
+  "hours_zero": 4,
+  "days_zero": 17,
+  "hours_positive": 820,
+  "hours_median_all": 50.5,
+  "hours_mean": 116.3390243902439,
+  "hours_max": 1842.0,
+  "days_median": 48.0,
+  "days_mean": 81.91489361702128,
+  "days_max": 853.0,
+  "pearson_hours_days": 0.6350284585678845,
+  "spearman_hours_days": 0.628155168566781,
+  "early_inputs_missing": {
+    "Stream инициатор": 0,
+    "Лидирующая команда": 3,
+    "system_count": 4
+  },
+  "hours_quantiles": {
+    "0.1": 10.0,
+    "0.25": 24.0,
+    "0.5": 50.5,
+    "0.75": 116.0,
+    "0.9": 252.30000000000007,
+    "0.95": 444.39999999999964,
+    "0.99": 1136.8799999999974
+  },
+  "days_quantiles": {
+    "0.1": 11.0,
+    "0.25": 23.0,
+    "0.5": 48.0,
+    "0.75": 97.0,
+    "0.9": 193.20000000000027,
+    "0.95": 287.5999999999999,
+    "0.99": 476.28000000000065
+  },
+  "size_label_mismatch": 109,
+  "size_label_count": 820,
+  "control_actual_fields": {
+    "Трудозатраты (в часах)": 0,
+    "Lead time": 0,
+    "Размер итоговый": 0
+  }
+}
