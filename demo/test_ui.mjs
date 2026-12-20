@@ -1,0 +1,95 @@
+import {createRequire} from "node:module";
+import path from "node:path";
+import assert from "node:assert/strict";
+const req=createRequire(path.join(process.env.RUNTIME_NODE_MODULES,"manifest.cjs"));
+const {chromium}=req("playwright");
+const browser=await chromium.launch({executablePath:"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",headless:true,
+ args:["--disable-background-networking","--disable-sync","--no-default-browser-check","--no-first-run"]});
+const url="http://127.0.0.1:8791/";
+for(const width of [1440,390]){
+ const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
+ const errors=[],external=[];
+ page.on("pageerror",e=>errors.push(String(e)));
+ await page.route("**/*",route=>{
+   if(route.request().url().startsWith(url))return route.continue();
+   external.push(route.request().url());return route.abort();
+ });
+ await page.goto(url);
+ await page.waitForFunction(()=>document.querySelectorAll("#streams option").length>0);
+ await page.locator("#stream").fill("Новое направление");
+ await page.locator("#calculate").click();
+ await page.waitForFunction(()=>document.querySelector("#hours").textContent==="52");
+ assert.equal(await page.locator("#days").textContent(),"49");
+ assert.ok((await page.locator("#status").textContent()).includes("отсутствует в истории"));
+ await page.locator("#stream").fill("WMS");
+ await page.locator("#calculate").click();
+ await page.waitForFunction(()=>document.querySelector("#hours").textContent==="33");
+ assert.equal(await page.locator("#days").textContent(),"20,31");
+ assert.equal(await page.locator("#size").textContent(),"S");
+ assert.ok((await page.locator("#risk-guard").textContent()).includes("не применена"));
+ assert.ok((await page.locator("#priority-days_180").textContent()).includes("/100"));
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ if(width===1440)await page.screenshot({path:"basic-desktop.png"});
+ await page.locator("#extended-tab").click();
+ await page.setInputFiles("#file",{name:"concept.txt",mimeType:"text/plain",buffer:Buffer.from(
+   "Страница Confluence: «Пример», версия 2 от 2025-03-01\n* 1.1 Текущая проблема\nТребуется передавать сведения между системами на основе согласованного формата данных.\n* 5.1.2 Как должен выглядеть процесс после изменений\nСистема передаёт информацию внешнему участнику и проверяет результат до утверждения.\n* 5.2 Ограничения проекта\nНеобходима координация с внешней командой.")});
+ await page.waitForFunction(()=>document.querySelector("#file-status").textContent.includes("выделено"));
+ assert.equal(await page.locator("#version").inputValue(),"2025-03-01");
+ assert.ok((await page.locator("#excerpt").inputValue()).includes("переда"));
+ await page.locator("#gpt-json").evaluate(el=>el.closest("details").open=true);
+ await page.locator("#gpt-json").fill(JSON.stringify({integration:2,dependencies:2,complexity:2,evidence:{integration:"Обмен между системами"}}));
+ await page.locator("#import-gpt").click();
+ assert.equal(await page.locator("#integration-2").isChecked(),true);
+ assert.equal(await page.locator("#confirmed").isChecked(),false);
+ await page.locator("#confirmed").check();
+ await page.locator("#calculate").click();
+ await page.waitForFunction(()=>document.querySelector("#hours").textContent==="46,93");
+ assert.equal(await page.locator("#days").textContent(),"20,31");
+ assert.equal(await page.locator("#size").textContent(),"M");
+ assert.ok((await page.locator("#risk-guard").textContent()).includes("поправка риска 90+ дней применена"));
+ await page.locator("#minimum-days").fill("200");
+ await page.locator("#calculate").click();
+ await page.waitForFunction(()=>document.querySelector("#planning-floor").textContent.includes("200"));
+ assert.ok((await page.locator("#risk-flags").textContent()).includes("сверхдлительная инициатива"));
+ assert.equal(await page.locator("#days").textContent(),"20,31");
+ await page.locator("#minimum-days").fill("");
+ await page.locator("#calculate").click();
+ await page.waitForFunction(()=>document.querySelector("#planning-floor").hidden);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ if(width===1440){
+  await page.screenshot({path:"extended-desktop.png"});
+  await page.locator(".result-column").screenshot({path:"extended-result.png"});
+ }else await page.screenshot({path:"extended-mobile.png",fullPage:true});
+ await page.locator("#context").selectOption("historical");
+ await page.locator("#assessment").fill("2025-03-01");
+ await page.locator("#calculate").click();
+ await page.waitForFunction(()=>document.querySelector("#hours").textContent==="33");
+ assert.ok((await page.locator("#status").textContent()).includes("раньше дня оценки"));
+ assert.ok((await page.locator("#risk-guard").textContent()).includes("не применена"));
+ await page.locator("#reset").click();
+ assert.equal(await page.locator("#confirmed").isChecked(),false);
+ await page.locator("#load-control").click();
+ await page.waitForFunction(()=>document.querySelectorAll("#portfolio-rows tr").length===47);
+ assert.ok((await page.locator("#portfolio-guard").textContent()).includes("0 из 47"));
+ assert.ok((await page.locator("#portfolio-guard").textContent()).includes("37 инициатив"));
+ await page.locator("#portfolio-filter").selectOption("all_four");
+ assert.equal(await page.locator("#portfolio-rows tr").count(),4);
+ assert.ok((await page.locator("#portfolio-rows").textContent()).includes("Экспертная проверка"));
+ await page.locator("#portfolio-filter").selectOption("days_90");
+ assert.equal(await page.locator("#portfolio-rows tr").count(),19);
+ await page.locator("#portfolio-filter").selectOption("both");
+ assert.equal(await page.locator("#portfolio-rows tr").count(),5);
+ if(width===1440)await page.locator("#portfolio").screenshot({path:"portfolio-desktop.png"});
+ await page.locator("#portfolio-filter").selectOption("all");
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ const downloadPromise=page.waitForEvent("download");
+ await page.locator("#download-portfolio").click();
+ assert.ok((await downloadPromise).suggestedFilename().endsWith(".csv"));
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(external,[]);
+ await page.close();
+}
+await browser.close();
+console.log("Desktop and mobile: base, TXT upload, GPT JSON import, expanded forecast, known extreme duration, same-day fallback, reset; no external network requests.");
+
+

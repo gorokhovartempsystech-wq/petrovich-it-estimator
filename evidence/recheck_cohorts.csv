@@ -1,0 +1,5 @@
+period,target,train,validation,available_concept,concept_training_residuals
+early,hours,355,157,31,42
+early,days,380,171,32,42
+main,hours,587,155,51,91
+main,days,629,179,53,91

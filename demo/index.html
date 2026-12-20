@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оценка ИТ-инициатив | Петрович-ТЕХ</title>
+<link rel="stylesheet" href="styles.css"><script defer src="app.js"></script></head>
+<body>
+<header><div class="wrap header-inner"><a class="brand" href="/"><span class="brand-mark">П</span><span>Петрович-ТЕХ<small>Проектный практикум МФТИ</small></span></a><span class="local-status"><i></i>Локальный режим · без API</span></div></header>
+<main class="wrap">
+  <section class="intro"><p class="eyebrow">ПРЕДВАРИТЕЛЬНАЯ ОЦЕНКА</p><h1>Сколько времени займёт инициатива?</h1><p>Получите ориентир по трудозатратам и календарному сроку. При наличии ранней концепции уточните часы по трём характеристикам бизнес-процесса.</p></section>
+  <div class="mode-tabs" role="group" aria-label="Режим прогноза">
+    <button id="basic-tab" class="mode active" aria-pressed="true"><strong>Базовый прогноз</strong><small>Только направление</small></button>
+    <button id="extended-tab" class="mode" aria-pressed="false"><strong>С оценкой концепции</strong><small>Направление + три признака</small></button>
+  </div>
+  <div class="workspace">
+    <section class="card inputs">
+      <h2>Исходные данные</h2>
+      <label for="stream">Направление инициатора</label><input id="stream" list="streams" placeholder="Например, WMS" autocomplete="off"><datalist id="streams"></datalist>
+      <div id="extended" hidden>
+        <div class="divider"></div>
+        <h3>Концепция</h3><div class="filebox"><input type="file" id="file" accept=".docx,.txt,.md"><p id="file-status" class="muted small">DOCX, TXT или MD, до 10 МБ</p></div>
+        <label for="excerpt">Фрагмент для оценки</label><textarea id="excerpt" rows="5" placeholder="Описание проблемы, будущего процесса, бизнес-правил и зависимостей"></textarea>
+        <p class="muted small">Из файла выбираются допустимые разделы. При необходимости выделите нужный фрагмент вручную, исключив фактические показатели и требования.</p>
+        <details id="source-details" hidden><summary>Посмотреть извлечённый текст документа</summary><pre id="source-preview"></pre></details>
+        <div class="date-grid"><div><label for="context">Контекст оценки</label><select id="context"><option value="new">Новая инициатива</option><option value="historical">Историческая проверка</option></select></div><div><label for="assessment">Дата оценки</label><input type="date" id="assessment"></div><div><label for="version">Дата версии концепции</label><input type="date" id="version"></div></div>
+        <label class="check"><input id="confirmed" type="checkbox"><span>Подтверждаю, что описание доступно к моменту оценки и не использует сведения о выполненной работе.</span></label>
+        <div class="divider"></div>
+        <h3>Оценка по трём вопросам</h3><p class="muted small">Выберите вариант, который лучше описывает планируемые изменения.</p>
+        <div id="questions"></div>
+        <details class="gpt-box"><summary>Использовать GPT вручную</summary><p class="small muted">Скопируйте запрос, при необходимости удалите чувствительные сведения и вставьте его в выбранный вами чат. Импортируйте JSON ответа и вычитайте оценки. Автоматической отправки текста нет.</p>
+          <button type="button" class="secondary" id="copy-prompt">Скопировать запрос</button><textarea id="prompt-preview" rows="4" readonly hidden></textarea>
+          <label for="gpt-json">Ответ GPT в формате JSON</label><textarea id="gpt-json" rows="4" placeholder='{"integration":1,"dependencies":0,"complexity":2,"evidence":{...}}'></textarea><button type="button" class="secondary" id="import-gpt">Импортировать оценки</button><p id="gpt-status" class="small muted"></p>
+        </details>
+      </div>
+      <div class="divider"></div><h3>Уточнение риска</h3>
+      <label class="check"><input id="external-wait" type="checkbox"><span>Есть внешние ожидания, согласования или обязательный календарный срок.</span></label>
+      <label class="check"><input id="unclear-scope" type="checkbox"><span>Объём работ и этапы ещё не определены.</span></label>
+      <label for="minimum-days">Известный минимальный календарный срок, дни (необязательно)</label><input id="minimum-days" type="number" min="0" max="3650" step="1" placeholder="Например, 180 при обязательном ожидании">
+      <p class="muted small">Заполняйте только для подтверждённого ограничения, известного заранее. Оно используется отдельно от ML-прогноза.</p>
+      <div class="actions"><button id="calculate" class="primary">Рассчитать оценку</button><button type="button" id="reset" class="secondary">Очистить</button></div><p id="error" class="error" role="alert"></p>
+    </section>
+    <div class="result-column">
+      <section class="card result" aria-live="polite">
+        <p class="eyebrow">РЕЗУЛЬТАТ РАСЧЁТА</p><h2>Оценка инициативы</h2>
+        <div class="metrics"><div><span>Трудозатраты</span><strong id="hours">—</strong><small>человеко-часов</small></div><div><span>Длительность</span><strong id="days">—</strong><small>календарных дней</small></div><div><span>Размер</span><strong id="size">—</strong><small>по шкале часов</small></div></div>
+        <div id="status" class="status">Введите направление и выполните расчёт.</div>
+        <h3>Как получился прогноз</h3><div class="formula"><div>Медиана по направлению <b id="base">—</b></div><div>Поправка по концепции <b id="delta">—</b></div><div>Итог <b id="final">—</b></div></div>
+        <p class="small muted" id="explanation">Часы рассчитываются по взвешенной медиане. Дни — независимо с помощью Ridge по направлению.</p>
+        <div id="contributions" hidden><h3>Вклад оценок в поправку</h3><div id="contribution-list"></div><p class="small muted">Вклад показан в логарифмической шкале при прочих оценках. Совместное обучение и корреляции между признаками могут давать отрицательный вклад.</p></div>
+        <button id="download" class="secondary" disabled>Скачать расчёт CSV</button>
+      </section>
+      <section class="card risk">
+        <p class="eyebrow">ПРОВЕРКА РИСКА</p><h2>Длительные и крупные работы</h2>
+        <p class="small muted">Новая модель риска ранжирует инициативы. Указанные баллы и пороги служат для экспертной проверки, точечный прогноз часов и дней рассчитывается отдельно.</p>
+        <div class="priority-grid" id="priority-grid">
+          <div class="priority-row"><span>Календарный срок ≥90 дней <small>Survival-анализ + осторожная поправка</small></span><b id="priority-days_90">—</b><span id="flag-days_90" class="badge">—</span></div>
+          <div class="priority-row"><span>Календарный срок ≥180 дней <small>Комбинированный ранг</small></span><b id="priority-days_180">—</b><span id="flag-days_180" class="badge">—</span></div>
+          <div class="priority-row"><span>Трудозатраты ≥80 ч <small>Направление + оценки при наличии</small></span><b id="priority-hours_80">—</b><span id="flag-hours_80" class="badge">—</span></div>
+          <div class="priority-row"><span>Extreme L ≥320 ч <small>История направления</small></span><b id="priority-hours_320">—</b><span id="flag-hours_320" class="badge">—</span></div>
+        </div>
+        <p id="risk-guard" class="small muted">Осторожная поправка применяется после подтверждения ранних сведений.</p>
+        <p class="small muted">Балл для ≥180 дней — ранг от 0 до 100, не вероятность. Индивидуальная отметка сравнивает счёт с порогом верхних 40% обучающих оценок. Для портфеля очередь рассчитывается заново с фиксированным бюджетом.</p>
+        <div class="risk-p90"><div><span>Исторический P90 срока</span><strong id="p90-days">—</strong><small>дней</small></div><div><span>Исторический P90 часов</span><strong id="p90-hours">—</strong><small>часов</small></div></div>
+        <details><summary>Прежние исторические доли по направлению</summary><div class="risk-lines"><div><span>Срок ≥90 дней</span><b id="risk90">—</b></div><div><span>Срок ≥180 дней</span><b id="risk180">—</b></div><div><span>Трудозатраты ≥80 ч</span><b id="risk80">—</b></div><div><span>Extreme L ≥320 ч</span><b id="risk320">—</b></div></div></details>
+        <div id="risk-flags" class="risk-message">После расчёта покажем основания для уточнения.</div>
+        <div id="planning-floor" class="status" hidden></div>
+        <p class="small muted">На двух исторических проверках при бюджете 40% осторожная поправка по сроку от 90 дней сохранила 13/26 и улучшила 8/14 до 9/14. Сроки от 180 дней и крайне крупный объём требуют экспертной оценки. P90 — исторический процентиль.</p>
+      </section>
+    </div>
+  </div>
+  <section class="validation card"><h2>Проверено на исторических инициативах</h2><table><thead><tr><th>Временная проверка</th><th>Общая медиана</th><th>Направление</th><th>С условной GPT-поправкой</th></tr></thead><tbody><tr><td>Ранняя · часы</td><td>45,92</td><td>45,24</td><td>44,85</td></tr><tr><td>Основная · часы</td><td>40,19</td><td>39,78</td><td>39,64</td></tr><tr><td>Основная · дни</td><td>25,89</td><td>23,46</td><td>23,46</td></tr></tbody></table><p class="small muted">MAE, часы или дни. Поправка проверена только на доступных ранних концепциях, остальные записи получали базовый прогноз. Выигрыш небольшой и пока статистически не подтверждён.</p></section>
+  <section class="portfolio card" id="portfolio"><div class="portfolio-heading"><div><p class="eyebrow">КОНТРОЛЬНАЯ ВЫБОРКА</p><h2>Очереди экспертной проверки по 47 инициативам</h2><p class="muted small">Закрытые ответы отсутствуют. Для каждой категории выделяется верхняя часть списка по риску. Поправка по концепции требует подтверждения даты оценки.</p></div><button id="load-control" class="primary">Показать 47 инициатив</button></div>
+    <div id="portfolio-body" hidden><div class="portfolio-stats" id="portfolio-stats"></div>
+      <div class="portfolio-tools"><label for="portfolio-filter">Показать</label><select id="portfolio-filter"><option value="all">Все инициативы</option><option value="any">Любая очередь риска</option><option value="all_four">Все четыре критерия</option><option value="both">Срок ≥90 и часы ≥80</option><option value="days_90">Срок ≥90 дней</option><option value="days_180">Срок ≥180 дней</option><option value="hours_80">Трудозатраты ≥80 часов</option><option value="hours_320">Extreme L ≥320 часов</option></select><button id="download-portfolio" class="secondary">Скачать все 47 · CSV</button></div>
+      <p class="status" id="portfolio-guard"></p>
+      <p class="small muted" id="portfolio-count"></p><div class="portfolio-table-wrap"><table class="portfolio-table"><thead><tr><th>Инициатива</th><th>Направление</th><th>Часы</th><th>Дни</th><th>Размер</th><th>≥90 дн.</th><th>≥180 дн.</th><th>≥80 ч</th><th>≥320 ч</th><th>Действие эксперта</th></tr></thead><tbody id="portfolio-rows"></tbody></table></div>
+      <p class="small muted" id="portfolio-ties"></p><p class="small muted">Бирюзовая отметка означает попадание в очередь проверки. Значения ≥180 дней — ранги, остальные — модельные счета. Никаких фактических размеров этим заявкам не приписывается.</p></div>
+    <p id="portfolio-error" class="error"></p></section>
+</main><footer class="wrap">МФТИ · Петрович-ТЕХ · локальный исследовательский инструмент</footer>
+</body>
+</html>
+

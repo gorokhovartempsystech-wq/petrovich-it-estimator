@@ -1,0 +1,49 @@
+period,model,size,quantity
+early,median,XS,0
+early,median,S,0
+early,median,M,157
+early,median,L,0
+early,median,XL,0
+early,median,extreme L,0
+early,original,XS,0
+early,original,S,46
+early,original,M,111
+early,original,L,0
+early,original,XL,0
+early,original,extreme L,0
+early,safe_direction,XS,0
+early,safe_direction,S,28
+early,safe_direction,M,129
+early,safe_direction,L,0
+early,safe_direction,XL,0
+early,safe_direction,extreme L,0
+early,local_final,XS,0
+early,local_final,S,28
+early,local_final,M,129
+early,local_final,L,0
+early,local_final,XL,0
+early,local_final,extreme L,0
+main,median,XS,0
+main,median,S,0
+main,median,M,155
+main,median,L,0
+main,median,XL,0
+main,median,extreme L,0
+main,original,XS,0
+main,original,S,54
+main,original,M,101
+main,original,L,0
+main,original,XL,0
+main,original,extreme L,0
+main,safe_direction,XS,0
+main,safe_direction,S,25
+main,safe_direction,M,130
+main,safe_direction,L,0
+main,safe_direction,XL,0
+main,safe_direction,extreme L,0
+main,local_final,XS,0
+main,local_final,S,32
+main,local_final,M,121
+main,local_final,L,2
+main,local_final,XL,0
+main,local_final,extreme L,0
