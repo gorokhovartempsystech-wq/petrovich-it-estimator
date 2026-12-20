@@ -73,3 +73,5 @@ footer a:hover { text-decoration: underline; }
 #questions label { line-height: 1.35; }
 #questions select { font-size: 13px; padding-right: 22px; }
 .next-step { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; }
+
+.criterion-guide span { display: block; margin-top: 2px; }
