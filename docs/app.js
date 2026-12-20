@@ -39,18 +39,20 @@
     const option = document.createElement("option"); option.value = direction; options.append(option);
   }
   const questions = byId("questions");
+  const shortAnswers = {
+    integration: ["0 · Локальное изменение", "1 · Существующий обмен", "2 · Новый или изменяемый обмен"],
+    dependencies: ["0 · Нет явных зависимостей", "1 · Предпосылка или согласование", "2 · Несколько или внешние зависимости"],
+    complexity: ["0 · Одно поле или правило", "1 · Несколько шагов или правил", "2 · Многоступенчатый процесс"]
+  };
   for (const feature of features) {
     const item = model.questions[feature];
-    const label = document.createElement("label"); label.htmlFor = feature; label.textContent = item.title;
-    const question = document.createElement("p"); question.className = "helper"; question.textContent = item.question;
+    const label = document.createElement("label"); label.htmlFor = feature; label.textContent = item.title; label.title = item.question;
     const select = document.createElement("select"); select.id = feature; select.required = true;
     const empty = document.createElement("option"); empty.value = ""; empty.textContent = "Выберите ответ"; select.append(empty);
     item.answers.forEach((answer, i) => {
-      const option = document.createElement("option"); option.value = String(i); option.textContent = answer; select.append(option);
+      const option = document.createElement("option"); option.value = String(i); option.textContent = shortAnswers[feature][i]; option.title = answer; select.append(option);
     });
-    const selected = document.createElement("p"); selected.className = "helper selected-answer";
-    select.addEventListener("change", () => { selected.textContent = select.value === "" ? "" : item.answers[Number(select.value)]; });
-    questions.append(label, question, select, selected);
+    questions.append(label, select);
   }
   let last = null;
   function refresh() {
@@ -72,11 +74,9 @@
     byId("formula").textContent = last.applied
       ? "exp(log(1 + " + format(last.baseHours) + ") + " + last.logShift.toFixed(5) + ") − 1 ≈ " + format(last.hours) + " ч"
       : "Взвешенная медиана: " + format(last.hours) + " ч";
-    byId("reason").textContent = last.known
-      ? (last.applied ? "Взвешенная медиана направления и поправка по подтверждённой ранней концепции." : "Взвешенная медиана общей истории и направления.")
-      : "Направление отсутствует в обучении. Используются общие медианы" + (last.applied ? " и поправка по концепции." : ".");
+    byId("reason").textContent = [last.known ? "" : "Новое направление · общая медиана", last.applied ? "Учтена концепция" : ""].filter(Boolean).join(" · ");
     byId("concept-status").textContent = !extended ? "" : last.applied
-      ? "Поправка применена." : "Пока используется базовая оценка. Подтвердите доступность сведений и ответьте на все три вопроса.";
+      ? "" : "Заполните три оценки и подтвердите сведения.";
     const rows = byId("risk-rows"); rows.replaceChildren();
     last.riskScores.forEach((score, i) => {
       const row = document.createElement("div"); row.className = "risk-row";
@@ -87,14 +87,15 @@
       row.append(label, value, badge); rows.append(row);
     });
     const flags = [];
-    if (last.reviews.some(Boolean) || (last.previousDays90 && !last.reviews[0])) flags.push("Модель выделила риск для экспертной проверки.");
-    if (last.applied && scores.includes(2)) flags.push("Есть высокая оценка сложности. Уточните объём с ИТ-лидом.");
-    if (byId("external-wait").checked) flags.push("Есть внешние ожидания. Уточнить календарный план.");
-    if (byId("unclear-scope").checked) flags.push("Объём работ пока не определён.");
-    if (minDays !== null && minDays > last.days) flags.push("Подтверждённое ограничение превышает прогноз. Для плана учитывать минимум " + format(minDays) + " дней.");
-    if (minDays !== null && minDays >= 90) flags.push(minDays >= 180 ? "По известному ограничению инициатива сверхдлительная." : "По известному ограничению инициатива длительная.");
-    if (["L", "XL", "Extreme L"].includes(last.size)) flags.push("Прогноз относится к крупному размеру.");
-    byId("risk").textContent = flags.join(" ") || "Рисковые оценки ниже порогов проверки. Для неопределённых работ сохраняется экспертная оценка.";
+    if (last.previousDays90 && !last.reviews[0]) flags.push("Дополнительно проверить срок ≥90 дней.");
+    if (last.applied && scores.includes(2)) flags.push("Уточнить сложность с ИТ-лидом.");
+    if (byId("external-wait").checked) flags.push("Уточнить календарный план.");
+    if (byId("unclear-scope").checked) flags.push("Уточнить объём работ.");
+    if (minDays !== null && minDays > last.days) flags.push("Минимум для плана — " + format(minDays) + " дней.");
+    if (minDays !== null && minDays >= 90) flags.push(minDays >= 180 ? "Сверхдлительная инициатива." : "Длительная инициатива.");
+    if (["L", "XL", "Extreme L"].includes(last.size)) flags.push("Крупная инициатива.");
+    byId("risk").textContent = flags.join(" ");
+    byId("risk").hidden = !flags.length;
     last.minimumDays = minDays;
     last.planningFloor = minDays === null ? null : Math.max(last.days, minDays);
     last.flags = flags;
@@ -102,7 +103,7 @@
   byId("calculate").addEventListener("click", refresh);
   byId("use-concept").addEventListener("change", () => { byId("concept").hidden = !byId("use-concept").checked; refresh(); });
   byId("clear").addEventListener("click", () => {
-    byId("inputs-form").reset(); for (const name of features) byId(name).dispatchEvent(new Event("change")); byId("concept").hidden = true; refresh();
+    byId("inputs-form").reset(); byId("concept").hidden = true; refresh();
   });
   byId("download").addEventListener("click", () => {
     if (!last) return;
