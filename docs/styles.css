@@ -80,3 +80,18 @@ h3 { font-size: 14px; margin: 13px 0 9px; }
   .results>div:last-child { grid-column: 1/-1; border-left: 0; padding-left: 0; }
   .formula-inputs { grid-template-columns: 1fr; }
 }
+input[type="text"], input[list], input[type="number"] { display:block; width:100%; min-width:0; border:1px solid #b8c2c7; border-radius:4px; padding:10px 11px; color:var(--ink); background:white; min-height:43px; font:inherit; }
+input:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.check { display:flex; flex-wrap:nowrap; align-items:flex-start; font-size:14px; gap:9px; font-weight:550; margin-top:17px; }
+.check input { margin-top:5px; accent-color:var(--accent); }
+#concept { border-left:2px solid var(--line); padding-left:14px; margin-top:12px; }
+#concept select { margin-top:7px; }
+#risk-rows { margin-bottom:8px; }
+.risk-row { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(65px,.6fr) minmax(98px,.7fr); gap:8px; padding:10px 0; align-items:center; font-size:13px; border-bottom:1px solid var(--line); }
+.risk-row strong { text-align:right; }
+.badge { justify-self:end; padding:3px 6px; background:#edf2f2; color:#4e6263; font-size:11px; text-align:center; border-radius:3px; }
+.badge.warning { background:#fff0d6; color:#82500c; }
+#risk { margin-top:13px; }
+[hidden] { display:none !important; }
+@media (max-width:400px) { .risk-row { grid-template-columns:minmax(0,1fr) 65px 86px; gap:5px; font-size:12px; } }
+ .selected-answer:empty { display: none; }

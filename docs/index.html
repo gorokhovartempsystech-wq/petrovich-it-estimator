@@ -3,24 +3,40 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Оценка ИТ-инициатив · Петрович-ТЕХ</title>
-  <meta name="description" content="Демонстрация предварительной оценки трудозатрат, срока и размера ИТ-инициатив.">
-  <link rel="stylesheet" href="styles.css?v=direction-v2"><script defer src="app.js?v=direction-v2"></script>
+  <meta name="description" content="Оценка трудозатрат, срока и размера ИТ-инициатив финальной моделью проекта.">
+  <link rel="stylesheet" href="styles.css?v=final-model"><script defer src="model.js?v=final-model"></script><script defer src="app.js?v=final-model"></script>
 </head>
 <body><main>
-  <div class="intro"><h1>Оценка ИТ-инициативы</h1><p>Демонстрация на искусственных данных. Полная обученная модель доступна в закрытом комплекте команды.</p></div>
+  <div class="intro"><h1>Оценка ИТ-инициативы</h1><p>Рабочий калькулятор финальной модели. Расчёт выполняется в браузере, введённые данные никуда не отправляются.</p></div>
   <div class="calculator">
     <section class="inputs" aria-labelledby="inputs-title"><h2 id="inputs-title">Параметры инициативы</h2>
-      <label for="direction">Направление инициатора</label><select id="direction"><option value="a">Направление A</option><option value="b">Направление B</option><option value="unknown">Новое направление</option></select>
-      <p class="helper">На старте достаточно известного направления. Дополнительные признаки требуют подтверждённой ранней концепции.</p>
+      <form id="inputs-form" onsubmit="return false">
+      <label for="direction">Направление инициатора</label><input id="direction" list="directions" placeholder="Например, WMS" autocomplete="off"><datalist id="directions"></datalist>
+      <p class="helper">Выберите известное направление или введите новое. Новому направлению соответствует общая медиана.</p>
+      <label class="check"><input id="use-concept" type="checkbox"> Уточнить оценку по ранней концепции</label>
+      <div id="concept" hidden>
+        <p class="helper">Прочитайте планируемое описание и ответьте на вопросы.</p>
+        <div id="questions"></div>
+        <label class="check"><input id="confirmed" type="checkbox"> Подтверждаю, что сведения доступны до начала реализации.</label>
+      </div>
+      <p id="concept-status" aria-live="polite" class="helper"></p>
+      <details class="examples-panel"><summary>Дополнительные условия риска</summary>
+        <label class="check"><input id="external-wait" type="checkbox"> Есть внешнее ожидание или согласование</label>
+        <label class="check"><input id="unclear-scope" type="checkbox"> Объём работ или этапы неизвестны</label>
+        <label for="minimum-days">Известный минимальный срок, дни</label><input id="minimum-days" type="number" min="0" max="3650" step="1" placeholder="Необязательно">
+        <p class="helper">Подтверждённое ограничение учитывается отдельно от прогноза дней.</p>
+      </details>
       <div class="input-actions"><button id="calculate" type="button" class="primary">Рассчитать</button><button id="clear" type="button" class="text-button">Очистить</button></div>
-      <details class="examples-panel"><summary>Примеры</summary><div id="examples" class="examples"><button type="button" class="example" data-direction="a">Направление A</button><button type="button" class="example" data-direction="b">Направление B</button><button type="button" class="example" data-direction="unknown">Неизвестное направление</button></div></details>
+      </form>
     </section>
     <section class="output" aria-labelledby="output-title" aria-live="polite"><h2 id="output-title">Предварительная оценка</h2>
       <div class="results"><div><span>Трудозатраты</span><strong id="hours">—</strong><small>человеко-часов</small></div><div><span>Срок</span><strong id="days">—</strong><small>календарных дней</small></div><div><span>Размер</span><strong id="size">—</strong><small>XS–Extreme L</small></div></div>
-      <p id="reason" class="reason"></p><div class="risk" id="risk">Для крупных, длительных и неопределённых работ необходима экспертная оценка. Полная модель риска рассчитывается локально.</div><button id="download" type="button" class="secondary">Скачать пример CSV ↓</button>
-      <details class="explanation"><summary>Как рассчитан прогноз</summary><div class="explanation-body"><h3>Трудозатраты</h3><dl class="formula-inputs"><div><dt>Вымышленных аналогов</dt><dd id="similar">—</dd></div><div><dt>Вес общей истории</dt><dd>40</dd></div></dl><div id="formula" class="formula">—</div><h3>Календарный срок</h3><p class="helper">Дни в открытом примере условные. В рабочем инструменте используется Ridge на log1p(дни).</p><p class="helper">Размер определяется по часовому прогнозу и порогам 16, 40, 80, 160 и 320 часов.</p></div></details>
+      <p id="reason" class="reason"></p>
+      <h3>Проверка риска</h3><div id="risk-rows"></div><p class="helper">Срок ≥180 дней — относительный ранг. Остальные показатели — модельные оценки. Отметки сравниваются с историческими порогами экспертной проверки.</p>
+      <div class="risk" id="risk"></div><button id="download" type="button" class="secondary">Скачать расчёт CSV ↓</button>
+      <details class="explanation" open><summary>Как рассчитан прогноз</summary><div class="explanation-body"><h3>Трудозатраты</h3><dl class="formula-inputs"><div><dt>Базовый прогноз</dt><dd id="base-hours">—</dd></div><div><dt>Поправка</dt><dd id="delta">—</dd></div><div><dt>Вес общей истории</dt><dd>40</dd></div><div><dt>Поправка в log-шкале</dt><dd id="log-shift">—</dd></div></dl><div id="formula" class="formula">—</div><h3>Календарный срок</h3><p class="helper">Ridge на log(1 + дни), обратное преобразование exp(x) − 1. Для неизвестного направления — общая медиана.</p><p class="helper">Размер определяется по часовому прогнозу и порогам 16, 40, 80, 160 и 320 часов.</p></div></details>
     </section>
   </div>
-  <details class="quality" open><summary>Качество модели и ограничения</summary><div class="quality-body"><p>Основная историческая проверка. MAE — среднее абсолютное отклонение от факта.</p><div class="table-wrap"><table><thead><tr><th>Показатель</th><th>Медиана</th><th>Выбранная модель</th></tr></thead><tbody><tr><td>Ошибка трудозатрат (155 инициатив), ч</td><td>40,19</td><td>39,78</td></tr><tr><td>Ошибка срока (179 инициатив), дни</td><td>25,89</td><td>23,46</td></tr><tr><td>Совпадение размера (155 инициатив)</td><td>31,6%</td><td>32,3%</td></tr></tbody></table></div><p>Крупные работы систематически недооцениваются. Риск служит очередью экспертной проверки; факты 47 закрытых инициатив пока неизвестны.</p><p><a href="https://github.com/gorokhovartempsystech-wq/petrovich-it-estimator">Исходный код и методология</a></p></div></details>
-  <p class="scope">Иллюстративные данные · МФТИ / Петрович-ТЕХ / Команда 4</p>
+  <details class="quality" open><summary>Качество модели и ограничения</summary><div class="quality-body"><p>Основная историческая проверка. MAE — среднее абсолютное отклонение от факта.</p><div class="table-wrap"><table><thead><tr><th>Показатель</th><th>Медиана</th><th>Выбранная модель</th></tr></thead><tbody><tr><td>Ошибка трудозатрат (155 инициатив), ч</td><td>40,19</td><td>39,78</td></tr><tr><td>Ошибка срока (179 инициатив), дни</td><td>25,89</td><td>23,46</td></tr><tr><td>Совпадение размера (155 инициатив)</td><td>31,6%</td><td>32,3%</td></tr></tbody></table></div><p>Крупные работы систематически недооцениваются. Риск служит очередью экспертной проверки. Факты 47 закрытых инициатив пока неизвестны.</p><p><a href="https://github.com/gorokhovartempsystech-wq/petrovich-it-estimator">Исходный код и методология</a></p></div></details>
+  <p class="scope">МФТИ / Петрович-ТЕХ / Команда 4</p>
 </main></body></html>
