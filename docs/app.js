@@ -28,7 +28,7 @@
   const fmt=(n,d=2)=>n===null?"—":new Intl.NumberFormat("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
   const pct=n=>fmt(n*100,1)+"%";
   if(!model){show("demo-scope","Параметры модели отсутствуют. Запустите export_demo.py по инструкции.");return;}
-  show("demo-scope",model.scope==="public"?"Открытое демо на двух обезличенных агрегированных группах. Исходные строки, ключи и тексты не передаются.":"Локальный калькулятор с полным набором агрегированных параметров обученной модели. Исходные строки не загружаются.");
+  show("demo-scope",model.scope==="public"?"Демо: две обезличенные группы. Полная модель доступна в закрытом комплекте.":"Локальная полная модель. Данные введённой заявки остаются в браузере.");
   function addOptions(id,items){const el=byId(id);for(const item of [...new Set(items)].sort((a,b)=>a.localeCompare(b,"ru"))){const opt=document.createElement("option");opt.value=item;el.appendChild(opt);}}
   addOptions("streams",Object.keys(model.ridge_coefficients));addOptions("teams",model.groups.map(r=>r.team));
   let last=null;
@@ -44,7 +44,7 @@
     const dayExpr=r.known?"exp("+fmt(model.ridge_intercept,4)+sign+fmt(Math.abs(r.coefficient),4)+") − 1 = "+fmt(Math.max(0,Math.expm1(r.logDays)))+" дня":"Неизвестное направление → медиана "+fmt(model.overall_days,0)+" дней";
     show("days-formula",r.days===null?"Extreme L: численный плановый срок требует отдельной оценки.":dayExpr);
     const flag=!r.eligible||r.hours>=80;
-    show("risk",flag?"Рекомендуется уточнить объём с ИТ-лидом. Признаки неполные, группа неоднозначна или прогноз крупный.":"Предварительный ориентир. Даже небольшая оценка может скрывать крупную работу — уточните интеграции и объём перед планированием.");
+    show("risk",flag?"Для этой заявки уточните объём работ с ИТ-лидом.":"Перед утверждением плана уточните объём и интеграции с ИТ-лидом.");
   }
   function setExample(e){for(const id of ["stream","team","systems"])byId(id).value=e[id];refresh();}
   for(const e of model.examples){const b=document.createElement("button");b.type="button";b.className="example";b.textContent=e.title;b.addEventListener("click",()=>setExample(e));byId("examples").appendChild(b);}

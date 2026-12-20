@@ -1,93 +1,94 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Воспроизводимая модель предварительной оценки трудозатрат, календарного срока и размера ИТ-инициатив. Проектный практикум МФТИ.">
-  <title>Оценка ИТ-инициатив | Петрович-ТЕХ</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Предварительная оценка трудозатрат, срока и размера ИТ-инициатив.">
+  <title>Оценка ИТ-инициатив · Петрович-ТЕХ</title>
   <link rel="stylesheet" href="styles.css">
-  <script defer src="model.js"></script><script defer src="app.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">П</span><span>Петрович-ТЕХ <small>Проектный практикум · МФТИ</small></span></a>
-  <nav aria-label="Разделы"><a href="#demo">Демо</a><a href="#results">Результаты</a><a href="#method">Методика</a><a href="#limits">Ограничения</a></nav>
-  <a class="repo" href="https://github.com/gorokhovartempsystech-wq/petrovich-it-estimator">GitHub</a>
-</header>
-<main id="top">
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <p class="eyebrow">МФТИ / Кейс №1 / Команда 4</p>
-        <h1>Предварительная оценка ИТ-инициатив</h1>
-        <p class="lead">Один подход для ИТ-лидов и бизнес-партнёров. Оцените трудозатраты, календарный срок и размер инициативы до начала работ, чтобы обсудить приоритеты, загрузку и бюджет.</p>
-        <a class="primary" href="#demo">Попробовать расчёт</a>
-      </div>
-      <div class="hero-metrics">
-        <div><span class="label">Ошибка трудозатрат</span><strong>37,98 <small>ч</small></strong><span>−5,5% к медиане</span></div>
-        <div><span class="label">Ошибка длительности</span><strong>23,46 <small>дня</small></strong><span>−9,4% к медиане</span></div>
-        <div><span class="label">Совпадение размера</span><strong>40,0<small>%</small></strong><span>62 из 155 инициатив</span></div>
-      </div>
+  <header class="top">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">П</span><span>Петрович-ТЕХ <small>Проектный практикум МФТИ · Команда 4</small></span></div>
+    <a class="repo" href="https://github.com/gorokhovartempsystech-wq/petrovich-it-estimator">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Оценка ИТ-инициативы</h1>
+      <p>Оцените трудозатраты, календарный срок и размер до начала работ.</p>
     </div>
-    <div class="container caption">Показатели на основной исторической проверке. Факты закрытой выборки из 47 инициатив недоступны.</div>
-  </section>
-  <section class="container section" id="demo">
-    <div class="section-title"><p class="eyebrow">Работающий инструмент</p><h2>Посмотрите, как считается прогноз</h2><p id="demo-scope" class="muted">Загрузка параметров модели...</p></div>
     <div class="calculator">
-      <div class="inputs">
-        <p class="panel-label">Исходные параметры</p>
-        <div id="examples" class="examples" aria-label="Примеры"></div>
-        <label for="stream">Направление инициатора</label><input id="stream" list="streams" placeholder="Например, направление A"><datalist id="streams"></datalist>
-        <label for="team">Лидирующая команда</label><input id="team" list="teams" placeholder="Оставьте пустым, если неизвестна"><datalist id="teams"></datalist>
-        <label for="systems">Затронутые системы</label><textarea id="systems" rows="2" placeholder="Система 1, Система 2"></textarea>
-        <p class="helper">Перечислите известные на старте системы через запятую. Укажите пустое поле, если состав неизвестен.</p>
-        <div class="input-actions"><button id="calculate" type="button" class="primary">Рассчитать</button><button id="clear" class="secondary" type="button">Очистить</button></div>
-      </div>
-      <div class="output" aria-live="polite">
-        <p class="panel-label">Предварительная оценка</p>
+      <section class="inputs" aria-labelledby="inputs-title">
+        <h2 id="inputs-title">Параметры инициативы</h2>
+        <label for="stream">Направление инициатора</label>
+        <input id="stream" list="streams" placeholder="Выберите или введите направление" autocomplete="off">
+        <datalist id="streams"></datalist>
+        <label for="team">Лидирующая команда <small>необязательно</small></label>
+        <input id="team" list="teams" placeholder="Если известна на старте" autocomplete="off">
+        <datalist id="teams"></datalist>
+        <label for="systems">Затронутые системы <small>необязательно</small></label>
+        <textarea id="systems" rows="2" placeholder="Система 1, Система 2"></textarea>
+        <p class="helper">Перечислите известные системы через запятую.</p>
+        <div class="input-actions">
+          <button id="calculate" type="button" class="primary">Рассчитать</button>
+          <button id="clear" type="button" class="text-button">Очистить</button>
+        </div>
+        <details class="examples-panel">
+          <summary>Примеры для демонстрации</summary>
+          <div id="examples" class="examples"></div>
+        </details>
+      </section>
+      <section class="output" aria-labelledby="output-title" aria-live="polite">
+        <div class="output-heading">
+          <h2 id="output-title">Предварительная оценка</h2>
+          <span class="status">Ориентир</span>
+        </div>
         <div class="results">
-          <div><span>Человеко-часов</span><strong id="hours">—</strong></div>
-          <div><span>Календарных дней</span><strong id="days">—</strong></div>
-          <div><span>Размер</span><strong id="size">—</strong></div>
+          <div><span>Трудозатраты</span><strong id="hours">—</strong><small>человеко-часов</small></div>
+          <div><span>Срок</span><strong id="days">—</strong><small>календарных дней</small></div>
+          <div><span>Размер</span><strong id="size">—</strong><small>по шкале XS–Extreme L</small></div>
         </div>
-        <div id="reason" class="reason"></div>
-        <h3>Как получились часы</h3>
-        <div class="formula-inputs">
-          <div><span>Уникальных систем</span><b id="system-count">—</b></div>
-          <div><span>Похожих инициатив</span><b id="similar">—</b></div>
-          <div><span>Общая медиана</span><b id="overall">—</b></div>
-          <div><span>Медиана группы</span><b id="group-median">—</b></div>
+        <p id="reason" class="reason"></p>
+        <div class="risk" id="risk"></div>
+        <button id="download" type="button" class="secondary">Скачать расчёт CSV <span aria-hidden="true">↓</span></button>
+        <details class="explanation">
+          <summary>Как рассчитан прогноз</summary>
+          <div class="explanation-body">
+            <h3>Трудозатраты</h3>
+            <dl class="formula-inputs">
+              <div><dt>Уникальных систем</dt><dd id="system-count">—</dd></div>
+              <div><dt>Похожих инициатив</dt><dd id="similar">—</dd></div>
+              <div><dt>Общая медиана</dt><dd id="overall">—</dd></div>
+              <div><dt>Медиана группы</dt><dd id="group-median">—</dd></div>
+            </dl>
+            <div class="weight-header"><span>Вес группы <b id="weight">—</b></span><span>Вес общей медианы <b id="global-weight">—</b></span></div>
+            <div class="weight-bar" aria-hidden="true"><div id="group-weight"></div></div>
+            <div id="hours-formula" class="formula">—</div>
+            <h3>Календарный срок</h3>
+            <div id="days-formula" class="formula">—</div>
+            <p class="helper">Размер определяется по неокруглённому прогнозу часов и порогам 16, 40, 80, 160 и 320 ч.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+    <details class="quality">
+      <summary>Качество модели и ограничения</summary>
+      <div class="quality-body">
+        <p>На основной исторической проверке получены следующие результаты. MAE — среднее абсолютное отклонение от факта.</p>
+        <div class="table-wrap">
+          <table><thead><tr><th>Показатель</th><th>Медиана</th><th>Модель</th></tr></thead><tbody>
+            <tr><td>Ошибка трудозатрат (155 инициатив), ч</td><td>40,19</td><td>37,98</td></tr>
+            <tr><td>Ошибка срока (179 инициатив), дни</td><td>25,89</td><td>23,46</td></tr>
+            <tr><td>Совпадение размера (155 инициатив)</td><td>31,6%</td><td>40,0%</td></tr>
+          </tbody></table>
         </div>
-        <div class="weight-header"><span>Вес группы <b id="weight">—</b></span><span>Вес общей медианы <b id="global-weight">—</b></span></div>
-        <div class="weight-bar" aria-hidden="true"><div id="group-weight"></div></div>
-        <div id="hours-formula" class="formula">—</div>
-        <h3>Как получились дни</h3><div id="days-formula" class="formula">—</div>
-        <p id="risk" class="risk">Для сложных инициатив требуется уточнение объёма с ИТ-лидом.</p>
-        <button id="download" type="button" class="secondary">Скачать расчёт CSV</button>
+        <p>На основной проверке модель недооценила все 31 задачи с фактическими трудозатратами от 80 часов. Для планирования таких работ требуется оценка ИТ-лида. Качество на 47 закрытых инициативах пока неизвестно.</p>
+        <p>Доступность исторических данных по системам и команде на момент первой оценки остаётся допущением.</p>
       </div>
-    </div>
-  </section>
-  <section class="section surface" id="results"><div class="container">
-    <div class="section-title"><p class="eyebrow">Историческая проверка</p><h2>Сравнение с базовым прогнозом</h2><p>MAE — среднее абсолютное отклонение от факта. Меньше означает точнее в среднем.</p></div>
-    <div class="metric-grid">
-      <div class="chart"><h3>Трудозатраты</h3><p class="muted">157 ранних и 155 основных инициатив</p><div class="bar-row"><span>Ранний · медиана</span><div class="bar"><i style="width:91.84%"></i></div><b>45,92 ч</b></div><div class="bar-row"><span>Ранний · гибрид</span><div class="bar green"><i style="width:89.20%"></i></div><b>44,60 ч</b></div><div class="bar-row"><span>Основной · медиана</span><div class="bar"><i style="width:80.38%"></i></div><b>40,19 ч</b></div><div class="bar-row"><span>Основной · гибрид</span><div class="bar green"><i style="width:75.96%"></i></div><b>37,98 ч</b></div></div>
-      <div class="chart"><h3>Календарный срок</h3><p class="muted">171 ранняя и 179 основных инициатив</p><div class="bar-row"><span>Ранний · медиана</span><div class="bar"><i style="width:86.75%"></i></div><b>34,70 д.</b></div><div class="bar-row"><span>Ранний · Ridge</span><div class="bar green"><i style="width:81.93%"></i></div><b>32,77 д.</b></div><div class="bar-row"><span>Основной · медиана</span><div class="bar"><i style="width:64.73%"></i></div><b>25,89 д.</b></div><div class="bar-row"><span>Основной · Ridge</span><div class="bar green"><i style="width:58.65%"></i></div><b>23,46 д.</b></div></div>
-    </div>
-    <p class="caption">На семи дополнительных 90-дневных окнах гибрид выиграл пять раз, проиграл два. Ridge улучшила срок во всех семи. Окна частично пересекаются; они служат проверкой устойчивости.</p>
-  </div></section>
-  <section class="container section" id="method">
-    <div class="section-title"><p class="eyebrow">Методика</p><h2>От исходных данных к прогнозу</h2></div>
-    <div class="method-grid">
-      <article><span class="step">01</span><h3>Очистка</h3><p>940 строк. Из них 893 — история и 47 — контроль. Для часов оставили 820 положительных фактов, для срока — 893.</p></article>
-      <article><span class="step">02</span><h3>Признаки</h3><p>Направление, лидирующая команда и число уникальных систем. Используем поля, известные при оценке. Число требований и тексты не участвуют.</p></article>
-      <article><span class="step">03</span><h3>Модели</h3><p>Часы — сглаженная групповая медиана с возвратом к общей. Дни — Ridge на ln(1 + дни). Размер — шкала по часам.</p></article>
-      <article><span class="step">04</span><h3>Проверка</h3><p>Научились на завершённых до границы работах, проверили новые старты. Переходящие работы выделили отдельно.</p></article>
-    </div>
-  </section>
-  <section class="section dark" id="limits"><div class="container risk-grid">
-    <div><p class="eyebrow">Граница применимости</p><h2>Крупные работы требуют внимания лида</h2><p>Крупные по факту — от 80 человеко-часов (L, XL и Extreme L). На основной проверке таких работ было 31 из 155.</p><p>Для первичной оценки инструмент задаёт единый ориентир. Перед распределением людей и фиксацией бюджета руководитель уточняет интеграции, зависимости и объём доработок.</p></div>
-    <div class="risk-metrics"><div><strong>55%</strong><span>фактических часов пришлось на 31 крупную инициативу</span></div><div><strong>5 028 / 1 501</strong><span>фактические часы крупных работ / прогноз гибрида</span></div><div><strong>31 из 31</strong><span>крупных работ были недооценены</span></div></div>
-  </div></section>
-  <section class="container section closing"><div><h2>Воспроизвести исследование</h2><p>Открытый код, инструкция запуска, агрегированные метрики и демонстрационный калькулятор. Исходные данные заказчика передаются по его каналу доступа.</p></div><a class="primary" href="https://github.com/gorokhovartempsystech-wq/petrovich-it-estimator">Открыть репозиторий</a></section>
-</main>
-<footer><div class="container"><span>Петрович-ТЕХ / Проектный практикум МФТИ / Команда 4</span><span>Учебная модель предварительной оценки</span></div></footer>
-</body></html>
+    </details>
+    <p id="demo-scope" class="scope">Загрузка параметров модели...</p>
+  </main>
+</body>
+</html>
