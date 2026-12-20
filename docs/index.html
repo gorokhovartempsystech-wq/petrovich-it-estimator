@@ -10,14 +10,10 @@
   <script defer src="app.js"></script>
 </head>
 <body>
-  <header class="top">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">П</span><span>Петрович-ТЕХ <small>Проектный практикум МФТИ · Команда 4</small></span></div>
-    <a class="repo" href="https://github.com/gorokhovartempsystech-wq/petrovich-it-estimator">GitHub <span aria-hidden="true">↗</span></a>
-  </header>
   <main>
     <div class="intro">
       <h1>Оценка ИТ-инициативы</h1>
-      <p>Оцените трудозатраты, календарный срок и размер до начала работ.</p>
+      <p>Введите данные, известные на момент оценки.</p>
     </div>
     <div class="calculator">
       <section class="inputs" aria-labelledby="inputs-title">
@@ -36,19 +32,16 @@
           <button id="clear" type="button" class="text-button">Очистить</button>
         </div>
         <details class="examples-panel">
-          <summary>Примеры для демонстрации</summary>
+          <summary>Примеры</summary>
           <div id="examples" class="examples"></div>
         </details>
       </section>
       <section class="output" aria-labelledby="output-title" aria-live="polite">
-        <div class="output-heading">
-          <h2 id="output-title">Предварительная оценка</h2>
-          <span class="status">Ориентир</span>
-        </div>
+        <h2 id="output-title">Предварительная оценка</h2>
         <div class="results">
           <div><span>Трудозатраты</span><strong id="hours">—</strong><small>человеко-часов</small></div>
           <div><span>Срок</span><strong id="days">—</strong><small>календарных дней</small></div>
-          <div><span>Размер</span><strong id="size">—</strong><small>по шкале XS–Extreme L</small></div>
+          <div><span>Размер</span><strong id="size">—</strong><small>XS–Extreme L</small></div>
         </div>
         <p id="reason" class="reason"></p>
         <div class="risk" id="risk"></div>
