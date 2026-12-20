@@ -67,3 +67,9 @@ footer a:hover { text-decoration: underline; }
 .conditions fieldset .check {margin:3px 0;align-items:flex-start;font-size:12px;line-height:1.35;}
 .conditions fieldset .check input {flex-shrink:0;}
 @media(max-width:440px){#plan-items,#entity-families,#actor-families,#flow-families {grid-template-columns:1fr;}}
+
+.concept-guide { margin-top: 0; }
+.criterion-guide { margin: 5px 0 12px; }
+#questions label { line-height: 1.35; }
+#questions select { font-size: 13px; padding-right: 22px; }
+.next-step { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; }

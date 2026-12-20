@@ -58,20 +58,45 @@
     const option = document.createElement("option"); option.value = direction; options.append(option);
   }
   const questions = byId("questions");
-  const shortAnswers = {
-    integration: ["0 · Локальное изменение", "1 · Существующий обмен", "2 · Новый или изменяемый обмен"],
-    dependencies: ["0 · Нет явных зависимостей", "1 · Предпосылка или согласование", "2 · Несколько или внешние зависимости"],
-    complexity: ["0 · Одно поле или правило", "1 · Несколько шагов или правил", "2 · Многоступенчатый процесс"]
+  const rubrics = {
+    integration: {
+      question: "1. Нужно ли менять обмен данными между системами?",
+      answers: ["0 — Нет межсистемного обмена", "1 — Используем существующий обмен", "2 — Создаём или меняем обмен"],
+      guidance: "0 — локальная правка; 1 — существующая выгрузка или связь; 2 — новый API, синхронизация, миграция или изменение формата обмена."
+    },
+    dependencies: {
+      question: "2. От кого или чего зависит выполнение работ?",
+      answers: ["0 — Нет явных зависимостей", "1 — Одно условие или согласование", "2 — Несколько или внешние зависимости"],
+      guidance: "0 — команда может выполнить работу самостоятельно; 1 — нужно одно согласование, условие или взаимодействие; 2 — нужны несколько условий, внешняя команда, подрядчик или другой проект."
+    },
+    complexity: {
+      question: "3. Насколько изменится бизнес-процесс?",
+      answers: ["0 — Одно поле, настройка или правило", "1 — Несколько шагов или правил", "2 — Сложный многоэтапный процесс"],
+      guidance: "0 — добавить поле или изменить настройку; 1 — изменить несколько шагов, правил или ветвей; 2 — изменить роли, состояния, исключения или согласованность данных."
+    }
   };
   for (const feature of features) {
-    const item = model.questions[feature];
-    const label = document.createElement("label"); label.htmlFor = feature; label.textContent = item.title; label.title = item.question;
-    const select = document.createElement("select"); select.id = feature; select.required = true;
-    const empty = document.createElement("option"); empty.value = ""; empty.textContent = "Выберите ответ"; select.append(empty);
+    const item = model.questions[feature], rubric = rubrics[feature];
+    const label = document.createElement("label");
+    label.htmlFor = feature;
+    label.textContent = rubric.question;
+    const select = document.createElement("select");
+    select.id = feature;
+    select.setAttribute("aria-describedby", feature + "-guide");
+    const empty = document.createElement("option");
+    empty.value = ""; empty.textContent = "Выберите уровень"; select.append(empty);
     item.answers.forEach((answer, i) => {
-      const option = document.createElement("option"); option.value = String(i); option.textContent = shortAnswers[feature][i]; option.title = answer; select.append(option);
+      const option = document.createElement("option");
+      option.value = String(i);
+      option.textContent = rubric.answers[i];
+      option.title = answer;
+      select.append(option);
     });
-    questions.append(label, select);
+    const guide = document.createElement("p");
+    guide.className = "helper criterion-guide";
+    guide.id = feature + "-guide";
+    guide.textContent = rubric.guidance;
+    questions.append(label, select, guide);
   }
   const labels=["Новая функция","Доработка существующего","Исправление ошибки","Автоматизация","Интеграция","Перенос данных","Интерфейс","Отчётность","Правила","Уведомления","Права доступа"];
   const planItems=byId("plan-items");
@@ -120,8 +145,9 @@
       ? "exp(log(1 + " + format(last.baseHours) + ") + " + last.logShift.toFixed(5) + ") − 1 ≈ " + format(last.hours) + " ч"
       : "Взвешенная медиана: " + format(last.hours) + " ч";
     byId("reason").textContent = [last.known ? "" : "Новое направление · общая медиана", last.planned ? "Учтён план изменений" : last.sem ? "Учтены три оценки" : ""].filter(Boolean).join(" · ");
-    byId("concept-status").textContent = !extended ? "" : last.applied
-      ? "" : "Для уточнения подтвердите раннюю версию.";
+    byId("concept-status").textContent = !extended || last.applied ? "" :
+      scores && !confirmed ? "Подтвердите доступность сведений на дату оценки." :
+      "Чтобы применить три оценки, выберите все ответы. Пока используется прогноз по доступным данным.";
     const rows = byId("risk-rows"); rows.replaceChildren();
     last.riskScores.forEach((score, i) => {
       const row = document.createElement("div"); row.className = "risk-row";

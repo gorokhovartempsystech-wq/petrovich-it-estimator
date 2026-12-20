@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Оценка ИТ-инициативы · Петрович-ТЕХ</title>
   <meta name="description" content="Оценка трудозатрат, срока, размера и рисков ИТ-инициатив.">
-  <link rel="stylesheet" href="styles.css?v=clean-v3">
+  <link rel="stylesheet" href="styles.css?v=clean-v4">
   <script defer src="model.js?v=clean-v3"></script>
-  <script defer src="app.js?v=clean-v3"></script>
+  <script defer src="app.js?v=clean-v4"></script>
 </head>
 <body>
 <main>
@@ -20,22 +20,26 @@
         <datalist id="directions"></datalist>
         <label class="check"><input id="use-concept" type="checkbox"> Уточнить по концепции</label>
         <div id="concept" hidden>
+          <p class="helper concept-guide">Ответьте по ранней концепции. Выберите наиболее подходящий уровень по каждому вопросу. Если сведений недостаточно, оставьте ответ пустым.</p>
           <div id="questions"></div>
-          <label class="check"><input id="confirmed" type="checkbox"> Сведения известны на дату оценки</label>
+          <label class="check"><input id="confirmed" type="checkbox"> Я подтверждаю, что эти сведения были известны на дату оценки</label>
           <details class="conditions">
-            <summary>План изменений</summary>
+            <summary>План изменений (дополнительно)</summary>
+            <p class="helper">Отметьте все виды работ, объекты, участников и действия, явно указанные в плане.</p>
             <label class="check"><input id="plan-use" type="checkbox"> Учесть тип и масштаб</label>
             <fieldset><legend>Тип работ</legend><div id="plan-items"></div></fieldset>
             <fieldset><legend>Затрагиваемые объекты</legend><div id="entity-families"></div></fieldset>
             <fieldset><legend>Участники процесса</legend><div id="actor-families"></div></fieldset>
             <fieldset><legend>Действия процесса</legend><div id="flow-families"></div></fieldset>
             <label class="check"><input id="branch" type="checkbox"> Есть ветвления или исключения</label>
-            <label class="check"><input id="plan-confirmed" type="checkbox"> Версия плана подтверждена за 7+ дней до оценки</label>
+            <label class="check"><input id="plan-confirmed" type="checkbox"> Эта версия плана существовала не менее чем за 7 дней до оценки</label>
           </details>
           <p id="concept-status" aria-live="polite" class="helper"></p>
+          <p class="helper next-step"><strong>Следующий этап.</strong> Подключить ИИ для автоматического анализа ранней концепции. Он предложит оценки с обоснованием по тексту, а специалист сможет их подтвердить или исправить.</p>
         </div>
         <details class="conditions">
           <summary>Дополнительные условия</summary>
+          <p class="helper">Помогают определить, какие вопросы нужно обсудить с экспертом.</p>
           <label class="check"><input id="external-wait" type="checkbox"> Внешние ожидания или согласования</label>
           <label class="check"><input id="unclear-scope" type="checkbox"> Объём работ неизвестен</label>
           <label for="minimum-days">Минимальный срок, дни</label>
