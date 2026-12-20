@@ -7,28 +7,47 @@
   const riskNames = ["Срок ≥90 дней", "Срок ≥180 дней", "Трудозатраты ≥80 ч", "Трудозатраты ≥320 ч"];
   const round = x => Math.round(x * 100) / 100;
   const sizeOf = x => sizes[boundaries.filter(b => x >= b).length];
-  function estimate(direction, scores = null, confirmed = false) {
-    direction = String(direction ?? "").trim().replace(/\s+/gu, " ");
-    const index = model.directions.indexOf(direction);
-    const known = index >= 0;
-    const baseHours = known ? model.hours[direction] ?? model.hour_median : model.hour_median;
-    const rawDays = known && Object.hasOwn(model.days, direction)
-      ? Math.max(0, Math.expm1(model.day_intercept + model.days[direction])) : model.day_median;
-    const applied = confirmed && Array.isArray(scores) && scores.length === 3 &&
-      scores.every(value => Number.isInteger(value) && value >= 0 && value <= 2);
-    const contribution = applied ? scores.map((value, i) =>
-      (value - model.correction.mean[i]) / model.correction.scale[i] * model.correction.coef[i]) : [];
-    const logShift = applied ? Math.max(-Math.log(1.7), Math.min(Math.log(1.7),
-      contribution.reduce((a, b) => a + b, model.correction.intercept))) : 0;
-    const rawHours = applied ? Math.max(0, Math.expm1(Math.log1p(baseHours) + logShift)) : baseHours;
-    const caseIndex = applied ? 1 + scores[0] * 9 + scores[1] * 3 + scores[2] : 0;
-    const row = model.risk[known ? index : model.directions.length][caseIndex];
-    const riskScores = row.slice(0, 4);
-    const reviews = riskScores.map((score, i) => score >= model.risk_thresholds[i]);
-    return {direction, known, applied, baseHours: round(baseHours), hours: round(rawHours),
-      days: round(rawDays), size: sizeOf(rawHours), delta: round(rawHours - baseHours),
-      contribution, logShift, riskScores, reviews, guardApplied: row[4],
-      previousDays90: row[5] >= model.risk_thresholds[0]};
+  const clip = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
+  const linear = (fit, values) => fit.intercept + fit.columns.reduce((sum,k,i) =>
+    sum + (values[k]-fit.mean[i])/fit.scale[i]*fit.coef[i], 0);
+  const logistic = (fit,direction,values) => fit.intercept +
+    (Object.hasOwn(fit.stream,direction) ? fit.stream[direction] : 0) +
+    (fit.numeric ? linear(fit.numeric,values) : 0);
+  function estimate(direction, scores = null, confirmed = false, plan = null, planConfirmed = false) {
+    direction=String(direction ?? "").trim().replace(/\s+/gu," ");
+    const index=model.directions.indexOf(direction), known=index>=0, group=known?index:model.directions.length;
+    const baseHours=model.hours[group],baseDays=model.days[group];
+    const sem=confirmed && Array.isArray(scores) && scores.length===3 && scores.every(v=>Number.isInteger(v)&&v>=0&&v<=2);
+    const bounds={entity_breadth:[0,8],work_breadth:[0,11],new_vs_existing:[-1,1],actor_breadth:[0,5],flow_breadth:[0,5]};
+    const planned=planConfirmed && plan && model.new_fields.every(k=>{
+      const v=plan[k], [lo,hi]=bounds[k]||[0,1];return Number.isInteger(v)&&v>=lo&&v<=hi;
+    });
+    const values={...plan,...Object.fromEntries(features.map((k,i)=>[k,sem?scores[i]:null]))};
+    function forecast(target,base) {
+      const fits=model.corrections[target];
+      const fit=sem&&planned&&fits.joint?fits.joint:!sem&&planned?fits.plan_only:sem?fits.semantics:null;
+      const shift=fit?clip(linear(fit,values),-Math.log(1.7),Math.log(1.7)):0;
+      return [fit?Math.max(0,Math.expm1(Math.log1p(base)+shift)):base,shift,Boolean(fit)];
+    }
+    const [rawHours,logShift,hApplied]=forecast("hours",baseHours);
+    const [rawDays,dayShift,dApplied]=forecast("days",baseDays);
+    const caseIndex=sem?1+scores[0]*9+scores[1]*3+scores[2]:0;
+    const previous=model.risk[group][caseIndex];
+    const riskScores=previous.map((prior,i)=>{
+      if(!planned)return prior;
+      const [target,boundText]=model.risk_keys[i].split("_");
+      const pairs=model.pairs[target+"_"+(sem?"joint_type":"plan_only")];
+      const changes=Object.entries(pairs).filter(([b])=>Number(b)<=Number(boundText))
+        .map(([,pair])=>clip(logistic(pair.extended,direction,values)-logistic(pair.base,direction,values),-2,2));
+      if(!changes.length)return prior;
+      const delta=changes.reduce((a,b)=>a+b,0)/changes.length,p=clip(prior,.0001,.9999);
+      const adjusted=1/(1+Math.exp(-(Math.log(p/(1-p))+delta))),weight=sem?.5:.25;
+      return prior*(1-weight)+adjusted*weight;
+    });
+    const reviews=riskScores.map((score,i)=>score>=model.risk_thresholds[i]);
+    return {direction,known,applied:hApplied||dApplied,sem,planned,baseHours:round(baseHours),baseDays:round(baseDays),
+      hours:round(rawHours),days:round(rawDays),rawHours,rawDays,size:sizeOf(rawHours),delta:round(rawHours-baseHours),
+      logShift,dayShift,riskScores,reviews,previousDays90:previous[0]>=model.risk_thresholds[0]};
   }
   if (typeof module !== "undefined" && module.exports) { module.exports = {estimate, model}; return; }
 
@@ -54,6 +73,29 @@
     });
     questions.append(label, select);
   }
+  const labels=["Новая функция","Доработка существующего","Исправление ошибки","Автоматизация","Интеграция","Перенос данных","Интерфейс","Отчётность","Правила","Уведомления","Права доступа"];
+  const planItems=byId("plan-items");
+  model.work_fields.forEach((key,i)=>{
+    const label=document.createElement("label");label.className="check";
+    const field=document.createElement("input");field.type="checkbox";field.id=key;
+    label.append(field,labels[i]);planItems.append(label);
+  });
+  const planFamilies={entity:["Заказы","Товары","Запасы","Доставка","Клиенты","Финансы","Документы","Сотрудники"],
+    actor:["Клиенты","Сотрудники","Поставщики","Логистика","Системы"],
+    flow:["Чтение/поиск","Создание/изменение","Проверка/согласование","Обмен","Маршрутизация/ветвление"]};
+  for(const [kind,families] of Object.entries(planFamilies)){
+    const fieldset=byId(kind+"-families");
+    families.forEach((name,i)=>{const label=document.createElement("label");label.className="check";
+      const field=document.createElement("input");field.type="checkbox";field.id=kind+"-"+i;label.append(field,name);fieldset.append(label);});
+  }
+  function getPlan(){
+    const plan=Object.fromEntries(model.work_fields.map(k=>[k,Number(byId(k).checked)]));
+    plan.work_breadth=Object.values(plan).reduce((a,b)=>a+b,0);
+    plan.new_vs_existing=plan.work_new_capability-plan.work_extend_existing;
+    for(const [kind,families] of Object.entries(planFamilies))plan[kind+"_breadth"]=families.filter((_,i)=>byId(kind+"-"+i).checked).length;
+    plan.branch_marker=Number(byId("branch").checked);
+    return plan;
+  }
   let last = null;
   function refresh() {
     const extended = byId("use-concept").checked;
@@ -66,17 +108,20 @@
       number.reportValidity(); return;
     }
     const minDays = number.value === "" ? null : Number(number.value);
-    last = estimate(byId("direction").value, scores, confirmed);
+    const planConfirmed=extended&&byId("plan-confirmed").checked&&byId("plan-use").checked;
+    last = estimate(byId("direction").value, scores, confirmed,getPlan(),planConfirmed);
     for (const name of ["hours", "days", "size"]) byId(name).textContent = typeof last[name] === "number" ? format(last[name]) : last[name];
     byId("base-hours").textContent = format(last.baseHours) + " ч";
+    byId("base-days").textContent = format(last.baseDays)+" дн.";
+    byId("day-shift").textContent=last.dayShift.toFixed(5);
     byId("delta").textContent = (last.delta > 0 ? "+" : "") + format(last.delta) + " ч";
     byId("log-shift").textContent = (last.logShift > 0 ? "+" : "") + last.logShift.toFixed(5);
-    byId("formula").textContent = last.applied
+    byId("formula").textContent = last.logShift !== 0
       ? "exp(log(1 + " + format(last.baseHours) + ") + " + last.logShift.toFixed(5) + ") − 1 ≈ " + format(last.hours) + " ч"
       : "Взвешенная медиана: " + format(last.hours) + " ч";
-    byId("reason").textContent = [last.known ? "" : "Новое направление · общая медиана", last.applied ? "Учтена концепция" : ""].filter(Boolean).join(" · ");
+    byId("reason").textContent = [last.known ? "" : "Новое направление · общая медиана", last.planned ? "Учтён план изменений" : last.sem ? "Учтены три оценки" : ""].filter(Boolean).join(" · ");
     byId("concept-status").textContent = !extended ? "" : last.applied
-      ? "" : "Заполните три оценки и подтвердите сведения.";
+      ? "" : "Для уточнения подтвердите раннюю версию.";
     const rows = byId("risk-rows"); rows.replaceChildren();
     last.riskScores.forEach((score, i) => {
       const row = document.createElement("div"); row.className = "risk-row";
@@ -88,7 +133,7 @@
     });
     const flags = [];
     if (last.previousDays90 && !last.reviews[0]) flags.push("Дополнительно проверить срок ≥90 дней.");
-    if (last.applied && scores.includes(2)) flags.push("Уточнить сложность с ИТ-лидом.");
+    if (last.sem && scores.includes(2)) flags.push("Уточнить сложность с ИТ-лидом.");
     if (byId("external-wait").checked) flags.push("Уточнить календарный план.");
     if (byId("unclear-scope").checked) flags.push("Уточнить объём работ.");
     if (minDays !== null && minDays > last.days) flags.push("Минимум для плана — " + format(minDays) + " дней.");

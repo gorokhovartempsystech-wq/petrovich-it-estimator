@@ -1,0 +1,12 @@
+[
+  {
+    "period": "early",
+    "point_and_risk_future_tampering": "passed",
+    "inference_whitelist_tampering": "passed"
+  },
+  {
+    "period": "main",
+    "point_and_risk_future_tampering": "passed",
+    "inference_whitelist_tampering": "passed"
+  }
+]

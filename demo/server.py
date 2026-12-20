@@ -326,7 +326,9 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--port",type=int,default=8791);a=p.parse_args()
-    server=ThreadingHTTPServer(("127.0.0.1",a.port),Handler);server.estimator=Estimator()
+    from http.server import SimpleHTTPRequestHandler
+    from functools import partial
+    server=ThreadingHTTPServer(("127.0.0.1",a.port),partial(SimpleHTTPRequestHandler,directory=str(STUDY/"docs")))
     print(f"Локальный инструмент: http://127.0.0.1:{a.port}/",flush=True)
     server.serve_forever()
 

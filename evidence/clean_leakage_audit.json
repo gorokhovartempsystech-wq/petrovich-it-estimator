@@ -1,0 +1,53 @@
+{
+  "historical_semantic_inputs_audited": 174,
+  "flagged_inputs": 9,
+  "additional_semantic_scores_excluded": 8,
+  "semantic_scores_retained": 165,
+  "flag_categories": {
+    "explicit_effort": 0,
+    "explicit_size": 3,
+    "explicit_fact": 4,
+    "completed_verb": 3,
+    "implementation_stage": 0
+  },
+  "plan_eligible_7_days": 98,
+  "control_semantic_flagged": 1,
+  "control_flag_categories": {
+    "explicit_effort": 0,
+    "explicit_size": 0,
+    "explicit_fact": 1,
+    "completed_verb": 0,
+    "implementation_stage": 0
+  },
+  "conditional_control_joint": 17,
+  "strict_control_eligible": 0,
+  "synthetic_parser_test": "passed",
+  "candidate_future_and_inference_invariance": "passed on both periods",
+  "strict_control_date_gate": "all 47 without concept corrections",
+  "allowed_inference_fields": [
+    "Key",
+    "Stream инициатор",
+    "integration",
+    "dependencies",
+    "complexity",
+    "work_new_capability",
+    "work_extend_existing",
+    "work_defect_fix",
+    "work_automation",
+    "work_integration",
+    "work_data_migration",
+    "work_ui_change",
+    "work_reports",
+    "work_rule_change",
+    "work_notifications",
+    "work_permission_change",
+    "entity_breadth",
+    "work_breadth",
+    "new_vs_existing",
+    "actor_breadth",
+    "flow_breadth",
+    "branch_marker",
+    "verified_early_concept",
+    "plan_eligible"
+  ]
+}

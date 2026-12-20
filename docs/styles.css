@@ -61,3 +61,9 @@ footer a:hover { text-decoration: underline; }
 [hidden] { display: none !important; }
 @media(max-width: 740px) { main { width: min(520px, calc(100% - 32px)); margin-top: 28px; } .calculator { grid-template-columns: 1fr; } .inputs { border-right: 0; border-bottom: 1px solid var(--line); } }
 @media(max-width: 380px) { .inputs, .output { padding: 16px; } .results > div { padding: 0 8px; } .risk-row { grid-template-columns: minmax(0,1fr) 62px 83px; gap: 5px; font-size: 11px; } .badge { font-size: 10px; padding-inline: 5px; } }
+#plan-items,#entity-families,#actor-families,#flow-families {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;}
+.conditions fieldset {border:1px solid var(--line);border-radius:5px;padding:8px 10px;margin:10px 0;}
+.conditions fieldset legend {font-size:12px;color:var(--muted);}
+.conditions fieldset .check {margin:3px 0;align-items:flex-start;font-size:12px;line-height:1.35;}
+.conditions fieldset .check input {flex-shrink:0;}
+@media(max-width:440px){#plan-items,#entity-families,#actor-families,#flow-families {grid-template-columns:1fr;}}

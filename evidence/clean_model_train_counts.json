@@ -1,0 +1,14 @@
+{
+  "hours": {
+    "base": 587,
+    "semantics": 85,
+    "joint": 52,
+    "plan_only": 54
+  },
+  "days": {
+    "base": 629,
+    "semantics": 0,
+    "joint": 55,
+    "plan_only": 60
+  }
+}

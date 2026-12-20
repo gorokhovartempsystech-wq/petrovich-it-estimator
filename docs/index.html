@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Оценка ИТ-инициативы · Петрович-ТЕХ</title>
   <meta name="description" content="Оценка трудозатрат, срока, размера и рисков ИТ-инициатив.">
-  <link rel="stylesheet" href="styles.css?v=compact-v1">
-  <script defer src="model.js?v=final-model"></script>
-  <script defer src="app.js?v=compact-v1"></script>
+  <link rel="stylesheet" href="styles.css?v=clean-v3">
+  <script defer src="model.js?v=clean-v3"></script>
+  <script defer src="app.js?v=clean-v3"></script>
 </head>
 <body>
 <main>
@@ -21,7 +21,17 @@
         <label class="check"><input id="use-concept" type="checkbox"> Уточнить по концепции</label>
         <div id="concept" hidden>
           <div id="questions"></div>
-          <label class="check"><input id="confirmed" type="checkbox"> Сведения известны до начала работ</label>
+          <label class="check"><input id="confirmed" type="checkbox"> Сведения известны на дату оценки</label>
+          <details class="conditions">
+            <summary>План изменений</summary>
+            <label class="check"><input id="plan-use" type="checkbox"> Учесть тип и масштаб</label>
+            <fieldset><legend>Тип работ</legend><div id="plan-items"></div></fieldset>
+            <fieldset><legend>Затрагиваемые объекты</legend><div id="entity-families"></div></fieldset>
+            <fieldset><legend>Участники процесса</legend><div id="actor-families"></div></fieldset>
+            <fieldset><legend>Действия процесса</legend><div id="flow-families"></div></fieldset>
+            <label class="check"><input id="branch" type="checkbox"> Есть ветвления или исключения</label>
+            <label class="check"><input id="plan-confirmed" type="checkbox"> Версия плана подтверждена за 7+ дней до оценки</label>
+          </details>
           <p id="concept-status" aria-live="polite" class="helper"></p>
         </div>
         <details class="conditions">
@@ -55,10 +65,10 @@
           <div><dt>База часов</dt><dd id="base-hours">—</dd></div>
           <div><dt>Поправка</dt><dd id="delta">—</dd></div>
           <div><dt>Вес истории</dt><dd>40</dd></div>
-          <div><dt>Поправка log</dt><dd id="log-shift">—</dd></div>
+          <div><dt>Поправка log часов</dt><dd id="log-shift">—</dd></div><div><dt>База дней</dt><dd id="base-days">—</dd></div><div><dt>Поправка log дней</dt><dd id="day-shift">—</dd></div>
         </dl>
         <div id="formula" class="formula">—</div>
-        <p class="helper">Дни — Ridge на log(1 + дни). Размер — по часам.</p>
+        <p class="helper">Дни — Ridge на log(1 + дни), с поправкой по подтверждённому плану. Размер — по часам.</p>
       </details>
     </section>
   </div>

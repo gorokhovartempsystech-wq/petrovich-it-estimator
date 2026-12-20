@@ -11,3 +11,7 @@ __pycache__/
 /data/
 /outputs/
 /.pytest_cache/
+predictions_local.csv
+clean_early_features.csv
+control_inputs.csv
+/model/
