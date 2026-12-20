@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Оценка ИТ-инициативы · Петрович-ТЕХ</title>
   <meta name="description" content="Оценка трудозатрат, срока, размера и рисков ИТ-инициатив.">
-  <link rel="stylesheet" href="styles.css?v=clean-v5">
+  <link rel="stylesheet" href="styles.css?v=clean-v6">
   <script defer src="model.js?v=clean-v3"></script>
-  <script defer src="app.js?v=clean-v5"></script>
+  <script defer src="scenarios.js?v=1"></script>
+  <script defer src="app.js?v=clean-v6"></script>
 </head>
 <body>
 <main>
@@ -15,6 +16,10 @@
   <div class="calculator">
     <section class="inputs" aria-label="Параметры инициативы">
       <form id="inputs-form" onsubmit="return false">
+        <label for="case-picker">Готовая инициатива</label>
+        <select id="case-picker"><option value="">Ввести данные самостоятельно</option></select>
+        <p id="case-note" class="helper"></p>
+        <div class="field-separator"></div>
         <label for="direction">Направление</label>
         <input id="direction" list="directions" placeholder="Например, WMS" autocomplete="off">
         <datalist id="directions"></datalist>
@@ -58,6 +63,14 @@
         <div><span>Размер</span><strong id="size">—</strong></div>
       </div>
       <p id="reason" class="helper"></p>
+      <section id="case-comparison" class="case-comparison" hidden aria-label="Сравнение с известным результатом">
+        <h2 id="comparison-title">Сравнение</h2>
+        <p id="comparison-note" class="helper"></p>
+        <table class="compact-table" id="comparison-table">
+          <thead><tr><th>Показатель</th><th>Прогноз</th><th id="comparison-column">Факт</th><th id="error-column">Ошибка</th></tr></thead>
+          <tbody id="comparison-body"></tbody>
+        </table>
+      </section>
       <h2>Риски</h2>
       <div id="risk-rows"></div>
       <p class="helper risk-note">≥180 дней — ранг из 100.</p>
@@ -76,6 +89,28 @@
       </details>
     </section>
   </div>
+  <details class="research-panel">
+    <summary>История данных и исследования</summary>
+    <div class="research-content">
+      <h2>Исходная выборка · 2024–2026</h2>
+      <div class="history-stats">
+        <div><strong>940</strong><span>инициатив получено</span></div>
+        <div><strong>893</strong><span>исторических</span></div>
+        <div><strong>820</strong><span>с известными положительными часами</span></div>
+        <div><strong>47</strong><span>контрольных без факта</span></div>
+      </div>
+      <p class="helper">Исключены 69 пропусков и 4 нуля по часам. Крупные работы сохранены. Обучение использует данные, завершённые до временной границы.</p>
+      <h2>Сравнение экспериментов</h2>
+      <label for="study-picker">Выберите исследованный подход</label>
+      <select id="study-picker"></select>
+      <p id="study-description" class="helper"></p>
+      <table class="compact-table">
+        <thead><tr><th>Метрика</th><th>Ранний период</th><th>Основной период</th></tr></thead>
+        <tbody id="study-metrics"></tbody>
+      </table>
+      <p class="helper">MAE — средняя абсолютная ошибка. Размер сравнивается с сохранённой фактической категорией. Оба периода участвовали в исследовании.</p>
+    </div>
+  </details>
   <footer>
     <a href="https://github.com/gorokhovartempsystech-wq/petrovich-it-estimator">Код и методология</a>
     <span>МФТИ · Петрович-ТЕХ</span>

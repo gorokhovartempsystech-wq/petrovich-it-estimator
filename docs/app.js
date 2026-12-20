@@ -125,6 +125,101 @@
     plan.branch_marker=Number(byId("branch").checked);
     return plan;
   }
+  const scenarioData = PETROVICH_SCENARIOS;
+  const picker = byId("case-picker");
+  const scenarioMap = new Map(scenarioData.cases.map(item => [item.id, item]));
+  for (const [kind, title] of [["control", "47 контрольных инициатив"], ["history", "5 исторических примеров с фактом"]]) {
+    const group = document.createElement("optgroup");
+    group.label = title;
+    for (const item of scenarioData.cases.filter(caseItem => caseItem.kind === kind)) {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.label + " · " + item.direction;
+      group.append(option);
+    }
+    picker.append(group);
+  }
+
+  function tableRow(values) {
+    const row = document.createElement("tr");
+    values.forEach((value,i) => {
+      const cell = document.createElement(i === 0 ? "th" : "td");
+      if (i === 0) cell.scope = "row";
+      cell.textContent = typeof value === "number" ? format(value) : value;
+      row.append(cell);
+    });
+    return row;
+  }
+
+  function showComparison() {
+    const selected = scenarioMap.get(picker.value);
+    const section = byId("case-comparison");
+    section.hidden = !selected;
+    byId("case-note").textContent = selected ? (selected.actual
+      ? "Из исторической проверки после 16.03.2026."
+      : "Из закрытой контрольной выборки. Фактические ответы пока неизвестны.") : "";
+    if (!selected) return;
+
+    const actual = selected.actual;
+    byId("comparison-title").textContent = actual ? "Прогноз и фактический результат" : "Прогноз контрольной заявки";
+    byId("comparison-note").textContent = actual
+      ? "Историческая инициатива не участвовала в обучении финальной модели."
+      : "Сверка с контрольной выгрузкой. Риски в общей выгрузке отбирались по очереди из 47 заявок.";
+    byId("comparison-column").textContent = actual ? "Факт" : "Выгрузка";
+    byId("error-column").textContent = actual ? "Ошибка" : "Сверка";
+    const reference = actual || selected.prediction;
+    const comparison = byId("comparison-body");
+    comparison.replaceChildren(...[
+      ["Часы", last.hours, reference.hours, actual ? round(Math.abs(last.hours-reference.hours)) : last.hours===reference.hours ? "Совпало" : "Отличается"],
+      ["Дни", last.days, reference.days, actual ? round(Math.abs(last.days-reference.days)) : last.days===reference.days ? "Совпало" : "Отличается"],
+      ["Размер", last.size, reference.size, last.size===reference.size ? "Совпало" : "Отличается"]
+    ].map(tableRow));
+  }
+
+  picker.addEventListener("change", () => {
+    const selected = scenarioMap.get(picker.value);
+    byId("inputs-form").reset();
+    if (selected) {
+      picker.value = selected.id;
+      byId("direction").value = selected.direction;
+      if (selected.scores) {
+        byId("use-concept").checked = true;
+        byId("confirmed").checked = true;
+        features.forEach((name, i) => { byId(name).value = String(selected.scores[i]); });
+      }
+    }
+    refresh();
+  });
+  byId("inputs-form").addEventListener("input", event => {
+    if (event.target !== picker && picker.value) {
+      picker.value = "";
+      byId("case-comparison").hidden = true;
+      byId("case-note").textContent = "";
+    }
+  });
+
+  const studyPicker = byId("study-picker");
+  for (const study of scenarioData.studies) {
+    const option = document.createElement("option");
+    option.value = study.id;
+    option.textContent = study.label;
+    studyPicker.append(option);
+  }
+  function showStudy() {
+    const study = scenarioData.studies.find(item => item.id === studyPicker.value);
+    const early = study.periods.early, main = study.periods.main;
+    byId("study-description").textContent = study.description;
+    const rows = [
+      ["MAE часов", early.hours, main.hours],
+      ["MAE дней", early.days, main.days],
+      ["Верный размер", early.hits + "/" + early.n, main.hits + "/" + main.n]
+    ];
+    byId("study-metrics").replaceChildren(...rows.map(tableRow));
+  }
+  studyPicker.value = "clean_routed";
+  studyPicker.addEventListener("change", showStudy);
+  showStudy();
+
   let last = null;
   function refresh() {
     const extended = byId("use-concept").checked;
@@ -174,6 +269,7 @@
     last.minimumDays = minDays;
     last.planningFloor = minDays === null ? null : Math.max(last.days, minDays);
     last.flags = flags;
+    showComparison();
   }
   byId("calculate").addEventListener("click", refresh);
   byId("use-concept").addEventListener("change", () => { byId("concept").hidden = !byId("use-concept").checked; refresh(); });
