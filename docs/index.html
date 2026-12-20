@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Предварительная оценка трудозатрат, срока и размера ИТ-инициатив.">
   <title>Оценка ИТ-инициатив · Петрович-ТЕХ</title>
-  <link rel="stylesheet" href="styles.css?v=779d730">
+  <link rel="stylesheet" href="styles.css?v=dropdowns-1">
   <script defer src="model.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=dropdowns-1"></script>
 </head>
 <body>
   <main>
@@ -19,14 +19,22 @@
       <section class="inputs" aria-labelledby="inputs-title">
         <h2 id="inputs-title">Параметры инициативы</h2>
         <label for="stream">Направление инициатора</label>
-        <input id="stream" list="streams" placeholder="Выберите или введите направление" autocomplete="off">
-        <datalist id="streams"></datalist>
+        <select id="stream">
+          <option value="">Неизвестно / другое направление</option>
+        </select>
         <label for="team">Лидирующая команда <small>необязательно</small></label>
-        <input id="team" list="teams" placeholder="Если известна на старте" autocomplete="off">
-        <datalist id="teams"></datalist>
-        <label for="systems">Затронутые системы <small>необязательно</small></label>
-        <textarea id="systems" rows="2" placeholder="Система 1, Система 2"></textarea>
-        <p class="helper">Перечислите известные системы через запятую.</p>
+        <select id="team">
+          <option value="">Неизвестна / другая команда</option>
+        </select>
+        <label for="systems">Количество систем <small>необязательно</small></label>
+        <select id="systems" aria-describedby="system-help">
+          <option value="">Неизвестно</option>
+          <option value="1">1 система</option>
+          <option value="2">2 системы</option>
+          <option value="3">3 системы</option>
+          <option value="4+">4 и более систем</option>
+        </select>
+        <p class="helper" id="system-help">Укажите количество разных систем без повторов.</p>
         <div class="input-actions">
           <button id="calculate" type="button" class="primary">Рассчитать</button>
           <button id="clear" type="button" class="text-button">Очистить</button>
