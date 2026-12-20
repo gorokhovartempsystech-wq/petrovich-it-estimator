@@ -1,4 +1,4 @@
-"""Local-only estimator. No API credentials, network requests or external services."""
+"""Локальный инструмент без API-ключей, сетевых запросов и внешних сервисов."""
 from __future__ import annotations
 
 import argparse
@@ -23,7 +23,7 @@ import pandas as pd
 HERE=Path(__file__).resolve().parent
 STUDY=HERE.parent
 MODEL_DIR=Path(os.environ.get("PETROVICH_MODEL_DIR", STUDY/"model" if (STUDY/"model").exists() else STUDY.parent/"artifacts/model_run"))
-sys.path.insert(0,str(STUDY))
+sys.path.insert(0,str(STUDY / 'src'))
 from concept_process_study import extract_doc
 from concept_snapshot import VERSION
 from gpt_candidate import forecast
@@ -125,8 +125,8 @@ def extract_file(name,data):
                 headings.append({"text":line,"style":"text"})
     else:raise ValueError("Поддерживаются DOCX, TXT и MD.")
     versions=VERSION.findall(text)
-    # The previously supplied archive has four exporter metadata paragraphs. Other
-    # documents receive four dummy lines so the research extractor does not skip prose.
+    # В ранее полученном архиве четыре абзаца служебных метаданных экспортера.
+    # Для остальных документов добавляем четыре пустые строки для единого разбора текста.
     header_lines=4 if re.search(r"^Страница Confluence:",text,re.M) and "Инициатива в Jira" in "\n".join(lines[:4]) else 0
     body="\n".join(lines[header_lines:])
     features,_,sections=extract_doc({"text":"\n"*4+body,"headings":headings})
@@ -320,7 +320,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error":str(e)},400)
 
     def log_message(self,format,*args):
-        # No document texts or personal inputs go into request logs.
+        # Тексты концепций и пользовательский ввод не записываются в журнал запросов.
         pass
 
 

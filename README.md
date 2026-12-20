@@ -18,31 +18,38 @@ Python 3.14 / scikit-learn 1.8.0. Установить зависимости:
 
 ```bash
 python -m pip install -r requirements.txt
-python clean_release.py build "Хакатон_инициативы.xls" clean_early_features.csv clean_candidate.joblib
-python clean_release.py predict clean_candidate.joblib control_inputs.csv predictions.csv
-python export_clean_web.py clean_candidate.joblib
+python src/clean_release.py build "Хакатон_инициативы.xls" model/clean_early_features.csv model/clean_candidate.joblib
+python src/clean_release.py predict model/clean_candidate.joblib model/control_inputs.csv predictions.csv
+python src/export_clean_web.py model/clean_candidate.joblib
 ```
 
-Файлы XLS, clean_early_features.csv и control_inputs.csv предоставляются отдельно в закрытом комплекте. Замороженная таблица ранних признаков содержит числовые признаки, Key и даты версий, а не исходные тексты. Команда build сверяет ключи с историей, проверяет даты и переобучает модель до основной временной границы. Для расширенного режима CLI передать --confirm-early вместе с колонками assessment_date, version_date, verified_early_concept, plan_eligible и признаками из clean_features.py. Версия плана должна предшествовать оценке минимум на 7 дней. Для контроля без подтверждённых дат оставить флаг выключенным.
+Файлы XLS, clean_early_features.csv и control_inputs.csv предоставляются отдельно в закрытом комплекте. Замороженная таблица ранних признаков содержит числовые признаки, Key и даты версий, а не исходные тексты. Команда build сверяет ключи с историей, проверяет даты и переобучает модель до основной временной границы. Для расширенного режима CLI передать --confirm-early вместе с колонками assessment_date, version_date, verified_early_concept, plan_eligible и признаками из src/clean_features.py. Версия плана должна предшествовать оценке минимум на 7 дней. Для контроля без подтверждённых дат оставить флаг выключенным.
 
 Основная модель clean_routed: направление с взвешенной медианой часов (вес 40) и логарифмической Ridge дней, поправки остатков по трём оценкам и раннему плану, размер по часам, отдельный риск. Строгие прогнозы контрольных заявок без поправок. При сравнении исторических вариантов MAE часов 45,92 → 44,77 и 40,19 → 39,05; дней 34,70 → 32,63 и 25,89 → 22,86. Первая цифра каждого сравнения — общая медиана. Независимые контрольные факты отсутствуют.
 
-## Структура
+## Структура репозитория
 
-- clean_release.py — обучение и прогнозирование выбранной модели.
-- clean_features.py / clean_risk.py — перечень разрешённых признаков и модели риска.
-- export_clean_web.py и docs/ — браузерная реализация.
-- model.ipynb — пример запуска Python с закрытым комплектом.
-- evidence/clean_* — итоговые агрегированные результаты и проверки.
-- REPORT.md — отчёт о методологии, экспериментах и ограничениях.
-- Остальные Python-скрипты — исследования и предшествующие варианты, включая release.py (предыдущий релиз).
+| Папка | Содержимое |
+| --- | --- |
+| [src/](src/) | Итоговая модель, подготовка признаков, обучение, прогноз и проверка качества |
+| [experiments/](experiments/) | Предыдущие варианты и исследовательские скрипты |
+| [evidence/](evidence/) | Агрегированные метрики, анализ данных, аудит утечек и ошибок |
+| [notebooks/](notebooks/) | Ноутбук для воспроизводимого запуска |
+| [reports/](reports/) | Аналитический отчёт |
+| [docs/](docs/) | Публичный калькулятор GitHub Pages и обезличенные примеры |
+| [demo/](demo/) | Локальный сервер демонстрации |
+| [tests/](tests/) | Проверки модели и браузерных сценариев |
+
+Основные точки входа — [src/clean_release.py](src/clean_release.py), [src/evaluate_clean.py](src/evaluate_clean.py), [notebooks/model.ipynb](notebooks/model.ipynb) и [reports/REPORT.md](reports/REPORT.md).
+
+Исторические скрипты запускаются отдельно из корня репозитория: `python experiments/<имя_скрипта>.py`. Некоторые ожидают дополнительные локальные результаты ранних исследований. Для проверки браузерных сценариев выполнить `node tests/test_scenarios.cjs`.
 
 Оба исторических периода исследованы при выборе моделей. Оценка на закрытой выборке выполняется заказчиком. Для крупных и длительных работ используется экспертная проверка, поскольку точечные прогнозы могут существенно занижать фактический объём.
 
 Для пересчёта двух временных проверок:
 
 ```bash
-python evaluate_clean.py "Хакатон_инициативы.xls" clean_early_features.csv outputs/reproduced
+python src/evaluate_clean.py "Хакатон_инициативы.xls" model/clean_early_features.csv outputs/reproduced
 ```
 
 Метрики пересчитаны и совпали с опубликованными агрегатами в evidence/clean_historical_*.

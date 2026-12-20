@@ -156,7 +156,7 @@
     const section = byId("case-comparison");
     section.hidden = !selected;
     byId("case-note").textContent = selected ? (selected.actual
-      ? "Из исторической проверки после 16.03.2026."
+      ? "Из исторической проверки после 16.03.2026. Ранние оценки и план заполнены автоматически."
       : "Из закрытой контрольной выборки. Фактические ответы пока неизвестны.") : "";
     if (!selected) return;
 
@@ -186,6 +186,16 @@
         byId("use-concept").checked = true;
         byId("confirmed").checked = true;
         features.forEach((name, i) => { byId(name).value = String(selected.scores[i]); });
+      }
+      if (selected.plan) {
+        byId("use-concept").checked = true;
+        byId("plan-use").checked = true;
+        byId("plan-confirmed").checked = true;
+        byId("branch").checked = selected.plan.branch;
+        for (const key of selected.plan.work) byId(key).checked = true;
+        for (const kind of Object.keys(planFamilies)) {
+          for (const index of selected.plan[kind]) byId(kind + "-" + index).checked = true;
+        }
       }
     }
     refresh();
